@@ -58,10 +58,8 @@ def choose_collection():
 async def lifespan(app: FastAPI):
     """Gère le démarrage et l'arrêt du service."""
 
-    # Synchronisation des identifiants PostgreSQL
-    logger.info("Synchronisation de la séquence des comptes.")
-    synchronize_compte_sequence()
-    logger.info("Séquence des comptes synchronisée.")
+    # La synchronisation sera effectuée après l'initialisation de la base.
+    logger.info("Démarrage du service.")
 
     # Démarrage de la collecte GBFS
     if ENABLE_GBFS_COLLECTION:
@@ -142,6 +140,11 @@ async def reset_database():
     """Reset the database."""
     logger.info("Database reset")
     success = ResetDatabase().run()
+
+    if success:
+        logger.info("Synchronisation de la séquence des comptes.")
+        synchronize_compte_sequence()
+        logger.info("Séquence des comptes synchronisée.")
 
     return {
         "message": (
